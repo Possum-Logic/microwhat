@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ff4fa3">
-<meta name="description" content="Microwave random foods to the perfect temperature. With a broken clock. And a filthy window.">
+<meta name="description" content="Microwave random foods to the perfect temperature. With a broken clock. And a lunch-hour line.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chewy&family=Gochi+Hand&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <title>Microwhat?</title>
 </head>
 <body>
@@ -47,9 +47,9 @@
         <span class="mode-ico">⏰</span>
         <span class="mode-txt"><b>Broken Clock</b><small>You get instructions. The timer is busted. Count in your head.</small><em id="meta-clock"></em></span>
       </button>
-      <button class="mode-btn mode-dirty" data-mode="dirty">
-        <span class="mode-ico">🧽</span>
-        <span class="mode-txt"><b>Dirty Window</b><small>No instructions. Can't see inside. Sniff, listen, guess.</small><em id="meta-dirty"></em></span>
+      <button class="mode-btn mode-rush" data-mode="rush">
+        <span class="mode-ico">🍱</span>
+        <span class="mode-txt"><b>Lunch Rush</b><small>Two microwaves. A line of hungry coworkers. Don't let anyone wait too long.</small><em id="meta-rush"></em></span>
       </button>
     </div>
 
@@ -77,15 +77,41 @@
     <div class="mw-wrap" id="mw-wrap">
       <div id="mw-holder"></div>
       <div id="bubbles" class="bubbles" aria-live="polite"></div>
-      <div class="flash" id="flash"></div>
     </div>
 
     <div class="controls">
       <button class="btn c-red nope" id="btn-nope"><span>🙅</span>NOPE</button>
       <button class="btn go" id="btn-go">START</button>
-      <button class="btn c-sky wipe" id="btn-wipe"><span>🧽</span>WIPE</button>
     </div>
     <p class="hint" id="hint"></p>
+  </section>
+
+  <!-- ============ LUNCH RUSH ============ -->
+  <section id="scr-rush" class="screen">
+    <div class="topbar">
+      <button class="icon-btn" id="btn-rquit" aria-label="Quit shift">✕</button>
+      <div class="mode-pill" id="rush-pill">🍱 Lv 1</div>
+      <div class="mode-pill served">🧑‍💼 <b id="rush-count">0/6</b></div>
+      <div class="score-pill"><small>score</small><b id="rush-score">0</b></div>
+    </div>
+
+    <div class="queue-wrap">
+      <div class="queue" id="queue"></div>
+      <button class="btn c-red rnope" id="btn-rnope">🙅 NOPE<small>the next order</small></button>
+    </div>
+    <p class="rush-msg" id="rush-msg" aria-live="polite"></p>
+
+    <div class="twin">
+      <button class="slot" aria-label="Left microwave">
+        <div class="mw-wrap" id="wrap-a"><div id="hold-a"></div><div class="bubbles" id="bub-a"></div></div>
+        <div class="ticket"></div>
+      </button>
+      <button class="slot" aria-label="Right microwave">
+        <div class="mw-wrap" id="wrap-b"><div id="hold-b"></div><div class="bubbles" id="bub-b"></div></div>
+        <div class="ticket"></div>
+      </button>
+    </div>
+    <p class="hint">Tap a microwave to load the next order, tap again to stop. Keys: A / L, N = nope.</p>
   </section>
 
   <!-- ============ SUMMARY ============ -->
@@ -99,6 +125,7 @@
     <p class="sub" id="fridge-count"></p>
     <div class="fridge-grid" id="fridge-grid"></div>
     <h3 class="danger-head">🚫 Do Not Microwave</h3>
+    <p class="sub" id="nope-count"></p>
     <div class="fridge-grid" id="nope-grid"></div>
   </section>
 
@@ -114,11 +141,8 @@
     <header class="page-head"><button class="icon-btn" data-go="title" aria-label="Back">◀</button><h2>The Rules</h2></header>
     <div class="paper">
       <p><b>Welcome to the break room.</b> This is the <b>Microwhat 3000</b> — it's absurdly powerful, so everything cooks in seconds. Your job: get every dish to <b>100% cooked</b>.</p>
-      <h3>🍽️ A Shift</h3>
-      <p>Each shift is <b>5 dishes</b>. Press <b>START</b>, then <b>STOP</b> when you think it's done. You'll see how cooked it got — closer to 100% is better.</p>
-
       <h3>⏰ Broken Clock</h3>
-      <p>The label tells you the exact cook time. The display is busted, so you have to <b>count in your head</b>.</p>
+      <p>A shift is <b>5 dishes</b>. The label tells you the exact cook time, but the display is busted, so you have to <b>count in your head</b>. Press <b>START</b>, then <b>STOP</b> when you think it's done.</p>
       <ul>
         <li><b>Lv 1:</b> the display is dead.</li>
         <li><b>Lv 2:</b> it shows pure nonsense.</li>
@@ -126,17 +150,20 @@
         <li>Higher levels add longer meals.</li>
       </ul>
 
-      <h3>🧽 Dirty Window</h3>
-      <p>No instructions, and the window is so gross you can't tell what's inside. The clock <b>works</b>, but you have to know how long to cook it.</p>
+      <h3>🍱 Lunch Rush</h3>
+      <p>It's lunch hour. Coworkers line up with their food, and you've got <b>two microwaves</b>.</p>
       <ul>
-        <li>Read the clue card: <b>weight, shape, smell, shake</b>.</li>
-        <li>While it cooks, you'll hear and smell things. They hint at how done it is, but they get less reliable at higher levels.</li>
-        <li><b>WIPE</b> once per dish to peek at what it is (−15 pts).</li>
-        <li>Every food you cook goes in <b>the Fridge</b> with its perfect time. Study up!</li>
+        <li>Each coworker's card shows their food and its <b>perfect cook time</b>.</li>
+        <li><b>Tap an empty microwave</b> to load the next order. It starts right away.</li>
+        <li><b>Tap it again</b> to stop it when the clock hits the target. Juggle both!</li>
+        <li>Everyone in line has a <b>patience bar</b>. If it runs out, they storm off and you get nothing.</li>
+        <li><b>Lv 2+:</b> Gary cuts the line, usually with something you should NOPE.</li>
+        <li><b>Lv 3+:</b> the left microwave's clock breaks. <b>Lv 5+:</b> both do.</li>
+        <li>Microwave a no-no item and that microwave is broken for a few seconds.</li>
       </ul>
 
       <h3>🙅 The NOPE Button</h3>
-      <p>Some things should <b>never</b> be microwaved: forks, eggs in the shell, foil, takeout boxes with wire handles… Hit <b>NOPE</b> for <b>+50</b>. Microwave them and… well. Hit NOPE on real food and you get 0 (Gary eats it).</p>
+      <p>Some things should <b>never</b> be microwaved: forks, eggs (even hard-boiled!), foil, gold-rimmed plates, foam boxes, paper bags, hot peppers… Hit <b>NOPE</b> for <b>+50</b>. Microwave them and… well. Hit NOPE on real food and you get 0 (Gary eats it). Every no-no you find goes in the Fridge with the real reason why.</p>
 
       <h3>📊 Scoring</h3>
       <table class="score-table">
@@ -149,7 +176,7 @@
       <p>Points = <b>100 − 2.5 × how far you were from 100%</b>. Get 90–110% on dishes in a row for a <b>streak bonus</b> (+5 per dish, up to +25). Hit 320% and the smoke alarm ends it for you.</p>
 
       <h3>⭐ Stars & Levels</h3>
-      <p><b>200</b> = ★ · <b>325</b> = ★★ · <b>425</b> = ★★★. Earn at least one star to level up that mode (max Lv 6).</p>
+      <p>Stars are based on your average per dish: <b>40</b> = ★ · <b>65</b> = ★★ · <b>85</b> = ★★★ (that's 200 / 325 / 425 in a 5-dish Broken Clock shift). Earn at least one star to level up that mode (max Lv 6).</p>
     </div>
   </section>
 
@@ -168,10 +195,11 @@
 </main>
 
 <!-- modal + toast -->
+<div class="flash" id="flash"></div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="foods.js"></script>
-<script src="app.js"></script>
+<script src="foods.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,13 +1,14 @@
 /* Microwhat? service worker — offline-first app shell */
-const CACHE = 'microwhat-v1';
+// bump CACHE and the ?v= tags (here + index.html) together on every release
+const CACHE = 'microwhat-v2';
 const FONT_CACHE = 'microwhat-fonts';
 const SHELL = [
-  './', './index.html', './styles.css', './foods.js', './app.js', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=2', './foods.js?v=2', './app.js?v=2', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

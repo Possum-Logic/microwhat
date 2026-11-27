@@ -1,7 +1,7 @@
 {
   "name": "Microwhat?",
   "short_name": "Microwhat?",
-  "description": "Microwave random foods to the perfect temperature. With a broken clock. And a filthy window.",
+  "description": "Microwave random foods to the perfect temperature. With a broken clock. And a lunch-hour line.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
